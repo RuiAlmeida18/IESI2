@@ -1,158 +1,132 @@
-@startuml miniSCADA_Diagrama_Classes
-skinparam classAttributeIconSize 0
-skinparam monochrome false
-skinparam shadowing false
-left to right direction
+```mermaid
+classDiagram
+    class EstadoSensor {
+        <<enumeration>>
+        ATIVO
+        INATIVO
+        EM_ALARME
+        SEM_SINAL
+    }
+    class EstadoLeitura {
+        <<enumeration>>
+        VALIDA
+        INVALIDA
+        SUSPEITA
+    }
+    class EstadoAlarme {
+        <<enumeration>>
+        ATIVO
+        RECONHECIDO
+        RESOLVIDO
+    }
+    class Utilizador {
+        -int id
+        -string nome
+        -string email
+        -string passwordHash
+        -bool ativo
+        +autenticar(string email, string password) bool
+        +terminarSessao() void
+    }
+    class Administrador {
+        -string nivelAcesso
+        +registarSensor(Sensor sensor) void
+        +atualizarSensor(int idSensor, map dados) void
+        +configurarLimites(int idSensor, float min, float max) void
+        +validarPedidoLimite(int idPedido, bool aprovado) void
+    }
+    class Operador {
+        -string codigoOperador
+        -string turnoAtual
+        +consultarAlarmesAtivos() List~Alarme~
+        +reconhecerAlarme(int idAlarme, string obs) Reconhecimento
+        +consultarHistorico(int idSensor, DateTime inicio, DateTime fim) List~Leitura~
+        +consultarEstadoSensores() List~Sensor~
+        +comunicarAnomalia(int idSensor, string descricao) Anomalia
+        +solicitarAlteracaoLimite(int idSensor, float min, float max, string motivo) PedidoLimite
+    }
+    class Sensor {
+        -int id
+        -string codigo
+        -string nome
+        -string tipo
+        -string localizacao
+        -string unidadeMedida
+        -EstadoSensor estado
+        -DateTime ultimaComunicacao
+        +recolherLeitura(float valor, string unidade, DateTime dataHora) Leitura
+        +atualizarEstado(EstadoSensor novoEstado) void
+        +obterLimitesAtivos() Limite
+    }
+    class Leitura {
+        -int id
+        -float valor
+        -string unidade
+        -DateTime dataHora
+        -EstadoLeitura estado
+        +validarFormato() bool
+        +classificar(Limite limite) EstadoLeitura
+    }
+    class Limite {
+        -int id
+        -float valorMinimo
+        -float valorMaximo
+        -DateTime dataAtualizacao
+        -bool ativo
+        +estaForaDosLimites(float valor) bool
+        +obterTipoViolacao(float valor) string
+    }
+    class Alarme {
+        -int id
+        -string tipoProblema
+        -string gravidade
+        -float valorRegistado
+        -float limiteUltrapassado
+        -DateTime dataHoraCriacao
+        -DateTime dataHoraAtualizacao
+        -EstadoAlarme estado
+        +atualizarEstado(EstadoAlarme novoEstado) void
+        +marcarComoReconhecido(Reconhecimento reconhecimento) void
+    }
+    class Reconhecimento {
+        -int id
+        -DateTime dataHora
+        -string observacoes
+        +registar(int idAlarme, int idOperador, string obs) void
+    }
+    class Anomalia {
+        -int id
+        -string descricao
+        -DateTime dataHora
+        -string estado
+        +registarAnomalia(int idOperador, int idSensor) void
+    }
+    class PedidoLimite {
+        -int id
+        -float valorMinProposto
+        -float valorMaxProposto
+        -string justificacao
+        -string estado
+        -DateTime dataPedido
+        +aprovar(int idAdmin) void
+        +rejeitar(int idAdmin, string motivo) void
+    }
 
-enum EstadoSensor {
-  ATIVO
-  INATIVO
-  EM_ALARME
-  SEM_SINAL
-}
-
-enum EstadoLeitura {
-  VALIDA
-  INVALIDA
-  SUSPEITA
-}
-
-enum EstadoAlarme {
-  ATIVO
-  RECONHECIDO
-  RESOLVIDO
-}
-
-class Utilizador {
-  -id : int
-  -nome : string
-  -email : string
-  -passwordHash : string
-  -ativo : bool
-  +autenticar(email : string, password : string) : bool
-  +terminarSessao() : void
-}
-
-class Administrador {
-  -nivelAcesso : string
-  +registarSensor(sensor : Sensor) : void
-  +atualizarSensor(idSensor : int, dados : map) : void
-  +configurarLimites(idSensor : int, min : float, max : float) : void
-  +validarPedidoLimite(idPedido : int, aprovado : bool) : void
-}
-
-class Operador {
-  -codigoOperador : string
-  -turnoAtual : string
-  +consultarAlarmesAtivos() : List<Alarme>
-  +reconhecerAlarme(idAlarme : int, obs : string) : Reconhecimento
-  +consultarHistorico(idSensor : int, inicio : DateTime, fim : DateTime) : List<Leitura>
-  +consultarEstadoSensores() : List<Sensor>
-  +comunicarAnomalia(idSensor : int, descricao : string) : Anomalia
-  +solicitarAlteracaoLimite(idSensor : int, min : float, max : float, motivo : string) : PedidoLimite
-}
-
-class Sensor {
-  -id : int
-  -codigo : string
-  -nome : string
-  -tipo : string
-  -localizacao : string
-  -unidadeMedida : string
-  -estado : EstadoSensor
-  -ultimaComunicacao : DateTime
-  +recolherLeitura(valor : float, unidade : string, dataHora : DateTime) : Leitura
-  +atualizarEstado(novoEstado : EstadoSensor) : void
-  +obterLimitesAtivos() : Limite
-}
-
-class Leitura {
-  -id : int
-  -valor : float
-  -unidade : string
-  -dataHora : DateTime
-  -estado : EstadoLeitura
-  +validarFormato() : bool
-  +classificar(limite : Limite) : EstadoLeitura
-}
-
-class Limite {
-  -id : int
-  -valorMinimo : float
-  -valorMaximo : float
-  -dataAtualizacao : DateTime
-  -ativo : bool
-  +estaForaDosLimites(valor : float) : bool
-  +obterTipoViolacao(valor : float) : string
-}
-
-class Alarme {
-  -id : int
-  -tipoProblema : string
-  -gravidade : string
-  -valorRegistado : float
-  -limiteUltrapassado : float
-  -dataHoraCriacao : DateTime
-  -dataHoraAtualizacao : DateTime
-  -estado : EstadoAlarme
-  +atualizarEstado(novoEstado : EstadoAlarme) : void
-  +marcarComoReconhecido(reconhecimento : Reconhecimento) : void
-}
-
-class Reconhecimento {
-  -id : int
-  -dataHora : DateTime
-  -observacoes : string
-  +registar(idAlarme : int, idOperador : int, obs : string) : void
-}
-
-class Anomalia {
-  -id : int
-  -descricao : string
-  -dataHora : DateTime
-  -estado : string
-  +registarAnomalia(idOperador : int, idSensor : int) : void
-}
-
-class PedidoLimite {
-  -id : int
-  -valorMinProposto : float
-  -valorMaxProposto : float
-  -justificacao : string
-  -estado : string
-  -dataPedido : DateTime
-  +aprovar(idAdmin : int) : void
-  +rejeitar(idAdmin : int, motivo : string) : void
-}
-
-Utilizador <|-- Administrador
-Utilizador <|-- Operador
-
-Administrador "1" --> "0..*" Sensor : gere
-Administrador "1" --> "0..*" Limite : configura
-Administrador "1" --> "0..*" PedidoLimite : valida
-
-Operador "1" --> "0..*" Reconhecimento : realiza
-Operador "1" --> "0..*" Anomalia : comunica
-Operador "1" --> "0..*" PedidoLimite : solicita
-
-Sensor "1" --> "0..*" Leitura : regista
-Sensor "1" --> "0..*" Limite : possui
-Sensor "1" --> "0..*" Anomalia : associa
-Sensor "1" --> "0..*" PedidoLimite : alvo
-
-Leitura "0..1" --> "0..*" Alarme : origina
-Alarme "1" --> "0..1" Reconhecimento : tem
-
-Sensor ..> EstadoSensor
-Leitura ..> EstadoLeitura
-Alarme ..> EstadoAlarme
-
-@enduml
-```[cite: 56, 57, 114]
-
-### Como usar no GitHub e no relatório
-* Guarda o bloco acima num ficheiro `.puml` no teu repositório do GitHub para ficares com o código-fonte versionado (muito bom para o historial de commits e avaliação)[cite: 56].
-* Exporta a imagem gerada em **PNG ou SVG** com boa resolução para colar no documento Word do Trabalho Prático N.º 2[cite: 56, 114].
-
-Queres também o código PlantUML do **Diagrama de Casos de Uso** (`CU01`–`CU15`) para colocares no GitHub ao lado deste?
+    Utilizador <|-- Administrador
+    Utilizador <|-- Operador
+    Administrador "1" --> "0..*" Sensor : gere
+    Administrador "1" --> "0..*" Limite : configura
+    Administrador "1" --> "0..*" PedidoLimite : valida
+    Operador "1" --> "0..*" Reconhecimento : realiza
+    Operador "1" --> "0..*" Anomalia : comunica
+    Operador "1" --> "0..*" PedidoLimite : solicita
+    Sensor "1" --> "0..*" Leitura : regista
+    Sensor "1" --> "0..*" Limite : possui
+    Sensor "1" --> "0..*" Anomalia : associa
+    Sensor "1" --> "0..*" PedidoLimite : alvo
+    Leitura "0..1" --> "0..*" Alarme : origina
+    Alarme "1" --> "0..1" Reconhecimento : tem
+    Sensor ..> EstadoSensor
+    Leitura ..> EstadoLeitura
+    Alarme ..> EstadoAlarme
+```
