@@ -1,5 +1,5 @@
 # IESI2
- -[Diagrama de Casos de Uso](docs/diagrama-casos-uso.md)
+- [Casos de estudo](docs/diagrama-casos-uso.md)
 - [Diagrama de classes](docs/diagrama2-classes.md)
 - [Requisitos do Sistema](docs/requisitos.md)
 - [BD Gestão de Turnos](docs/bd-gestao-turnos.png)
